@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fit-engine-73-v1';
+const CACHE_NAME = 'fit-engine-73-v2';
 const ASSETS = [
   './',
   './index.html',

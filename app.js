@@ -1118,6 +1118,37 @@
       document.getElementById('wifeModal').classList.remove('open');
     });
 
+    // Apple Watch Shortcut Sync Guide & Clipboard Paste
+    document.getElementById('openWatchGuideBtn').addEventListener('click', () => {
+      document.getElementById('watchGuideModal').classList.add('open');
+    });
+    document.getElementById('closeWatchGuideBtn').addEventListener('click', () => {
+      document.getElementById('watchGuideModal').classList.remove('open');
+    });
+    document.getElementById('copyTemplateBtn').addEventListener('click', async () => {
+      const tpl = 'FIT73|kcal=|min=|water=|w=';
+      try {
+        await navigator.clipboard.writeText(tpl);
+        showToast('📋 模板已复制，去快捷指令粘贴即可');
+      } catch (_) {
+        showToast('请长按上方蓝色代码框复制');
+      }
+    });
+    document.getElementById('watchSyncPasteBtn').addEventListener('click', async () => {
+      let text = '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          text = await navigator.clipboard.readText();
+        }
+      } catch (_) {}
+      if (!text || !text.includes('FIT73|')) {
+        const manual = window.prompt('若浏览器未授权自动读剪贴板，请在此长按粘贴快捷指令生成的 FIT73|... 文本：', text || '');
+        if (!manual) return;
+        text = manual;
+      }
+      applyWatchSyncString(text);
+    });
+
     // Settings, Export, Import, Demo Data
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       const pinVal = document.getElementById('settingPinInput').value.trim();
@@ -1205,6 +1236,97 @@
     });
   }
 
+  // Helper: sum numbers in a string (handles both summed numbers and raw multi-line Health sample lists)
+  function extractSumNumber(raw) {
+    if (!raw) return null;
+    const matches = String(raw).replace(/,/g, '.').match(/-?\d+(\.\d+)?/g);
+    if (!matches || !matches.length) return null;
+    return matches.reduce((acc, n) => acc + parseFloat(n), 0);
+  }
+
+  function extractLastNumber(raw) {
+    if (!raw) return null;
+    const matches = String(raw).replace(/,/g, '.').match(/-?\d+(\.\d+)?/g);
+    if (!matches || !matches.length) return null;
+    return parseFloat(matches[matches.length - 1]);
+  }
+
+  function applyWatchSyncParams(paramsMap) {
+    const rec = getTodayRecord();
+    const parts = [];
+
+    const kcal = extractSumNumber(paramsMap.kcal);
+    if (kcal !== null && kcal >= 0 && kcal <= 6000) {
+      rec.watchKcal = Math.round(kcal);
+      parts.push(`消耗 ${rec.watchKcal}千卡`);
+    }
+
+    const min = extractSumNumber(paramsMap.min);
+    if (min !== null && min >= 0 && min <= 600) {
+      rec.watchMin = Math.round(min);
+      if (rec.watchMin >= 30) rec.tasks.t_workout = true;
+      parts.push(`运动 ${rec.watchMin}分`);
+    }
+
+    const water = extractSumNumber(paramsMap.water);
+    if (water !== null && water > 0 && water <= 8000) {
+      // Convert L to ml automatically if user's Health unit is Liters (e.g. 1.8 -> 1800ml)
+      const ml = water < 15 ? Math.round(water * 1000) : Math.round(water);
+      rec.waterMl = Math.max(rec.waterMl || 0, ml);
+      parts.push(`饮水 ${rec.waterMl}ml`);
+    }
+
+    const w = extractLastNumber(paramsMap.w);
+    if (w !== null && w > 35 && w < 200) {
+      rec.weight = Number(w.toFixed(1));
+      parts.push(`体重 ${rec.weight}kg`);
+    }
+
+    if (parts.length === 0) {
+      showToast('⚠️ 未检测到有效手表数值，请检查快捷指令变量');
+      return false;
+    }
+
+    saveState();
+    renderAll();
+    showToast(`⌚ 已同步：${parts.join(' · ')}`);
+    return true;
+  }
+
+  function applyWatchSyncString(str) {
+    const cleaned = String(str).trim();
+    if (!cleaned.includes('FIT73|') && !cleaned.includes('kcal=') && !cleaned.includes('min=')) {
+      showToast('⚠️ 剪贴板中未找到 FIT73| 同步数据');
+      return;
+    }
+    const map = {};
+    cleaned.replace(/^FIT73\|/i, '').split('|').forEach((seg) => {
+      const eq = seg.indexOf('=');
+      if (eq > 0) {
+        const k = seg.slice(0, eq).trim().toLowerCase();
+        const v = seg.slice(eq + 1).trim();
+        map[k] = v;
+      }
+    });
+    applyWatchSyncParams(map);
+  }
+
+  function checkUrlWatchSync() {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (!sp.has('sync') && !sp.has('kcal') && !sp.has('min') && !sp.has('w') && !sp.has('water')) return;
+      const map = {
+        kcal: sp.get('kcal'),
+        min: sp.get('min'),
+        water: sp.get('water'),
+        w: sp.get('w')
+      };
+      if (applyWatchSyncParams(map) && window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (_) {}
+  }
+
   // Service Worker Registration for Offline PWA
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -1214,4 +1336,5 @@
 
   bindEvents();
   renderAll();
+  checkUrlWatchSync();
 })();

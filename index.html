@@ -87,8 +87,12 @@
             <input type="number" id="inputWatchMin" step="1" min="0" max="300" placeholder="如 48" />
           </div>
         </div>
-        <div style="margin-top: 10px;">
+        <div style="margin-top: 10px; display:flex; flex-direction:column; gap:8px;">
           <button class="btn btn-primary btn-block" id="saveMetricsBtn" type="button">💾 保存今日身体与手表数据</button>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-cyan" style="flex:2; font-size:12.5px; padding:9px 10px;" id="watchSyncPasteBtn" type="button">⌚ 从「快捷指令」一键读取同步</button>
+            <button class="btn btn-ghost" style="flex:1; font-size:12.5px; padding:9px 8px;" id="openWatchGuideBtn" type="button">📖 同步教程</button>
+          </div>
         </div>
       </div>
 
@@ -436,6 +440,40 @@
       <div class="recipe-card" style="margin-bottom:0;">
         <div class="recipe-title" style="color:#38bdf8;">🌊 周末双人快乐运动推荐</div>
         <p class="recipe-steps">① <strong>泳池浅水区走水/戏水 30 分钟</strong>：水的浮力完全托住体重不伤膝盖，水的阻力是空气的 12 倍，在水里慢走聊天就能不知不觉瘦大腿！<br/>② <strong>Switch《有氧拳击》双人模式 15 分钟</strong>：开启自动下蹲辅助只出拳，解压又暴汗！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apple Watch 快捷指令一键同步配置弹窗 -->
+  <div class="modal-backdrop" id="watchGuideModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <h2 class="card-title" style="color:#22d3ee; font-size:16px;">⌚ Apple Watch S8 一键同步设置</h2>
+        <button class="btn btn-ghost" id="closeWatchGuideBtn" type="button" style="padding:4px 10px; font-size:12px;">关闭</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px;">
+        由于苹果系统隐私限制网页后台直读「健康」App，用 iPhone 自带的<strong>「快捷指令」</strong>做一座桥，每天点一下即可把手表消耗、运动分钟、喝水与体重秒灌进本页（依然100%存本机）：
+      </p>
+      <div class="recipe-card">
+        <div class="recipe-title" style="color:#34d399;">步骤 1：打开 iPhone「快捷指令」新建指令</div>
+        <p class="recipe-steps">
+          依次添加 3 个「健康 → 查找健康样本」动作（筛选条件均设为<strong>开始日期是今天</strong>）：<br/>
+          ① 类型选<strong>活动能量</strong> → 再加「计算统计数据：<strong>总和</strong>」（命名变量或直接引用）<br/>
+          ② 类型选<strong>Apple 锻炼时间</strong> → 再加「计算统计数据：<strong>总和</strong>」<br/>
+          ③ 类型选<strong>膳食水</strong>（如有手表记喝水）→「计算统计数据：<strong>总和</strong>」
+        </p>
+      </div>
+      <div class="recipe-card">
+        <div class="recipe-title" style="color:#38bdf8;">步骤 2：任选以下一种写入方式</div>
+        <p class="recipe-steps">
+          <strong>🅰️ 主屏幕图标推荐（剪贴板法）：</strong>添加「文本」动作，粘贴下方模板并把括号换成上面算出的总和变量，再加「拷贝到剪贴板」和「打开 App（或回到桌面点蜕变73 → 点【⌚一键读取同步】）」：<br/>
+          <code style="display:block; background:#090f1d; padding:7px; border-radius:6px; margin-top:6px; color:#67e8f9; user-select:all;" id="shortcutTemplateCode">FIT73|kcal=活动能量总和|min=锻炼时间总和|water=喝水总和|w=体重</code>
+          <button class="btn btn-cyan btn-block" id="copyTemplateBtn" type="button" style="margin-top:8px; padding:7px; font-size:12px;">📋 一键复制上面的模板文本</button>
+        </p>
+        <p class="recipe-steps" style="margin-top:8px;">
+          <strong>🅱️ Safari 直接打开自动写入（0点击法）：</strong>如果直接在 Safari 用本网页，快捷指令最后一步添加「打开 URL」填入：<br/>
+          <code style="display:block; background:#090f1d; padding:6px; border-radius:6px; margin-top:4px; color:#a7f3d0; word-break:break-all;">https://chibajue.github.io/fit-tracker-pwa/?sync=1&amp;kcal=能量总和&amp;min=锻炼总和&amp;water=喝水总和</code>
+        </p>
       </div>
     </div>
   </div>
