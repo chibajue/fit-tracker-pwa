@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="蜕变73" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>蜕变73 · 个人体能与减脂引擎</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top Sticky Header -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <div class="brand-title">
+        <span>⚡ 蜕变 73</span>
+        <span class="brand-badge" id="headerDayBadge">加载中</span>
+      </div>
+      <div class="brand-sub" id="headerDateSub">165cm · 穿衣显瘦脱衣有肉</div>
+    </div>
+    <button class="privacy-btn" id="privacyToggleBtn" type="button" aria-label="切换隐私模式">
+      <span id="privacyIcon">🔓</span>
+      <span id="privacyLabel">完整模式</span>
+    </button>
+  </header>
+
+  <div id="toast" class="toast">已保存</div>
+
+  <main class="main-content">
+    <!-- TAB 1: 今日作战 -->
+    <section id="tab-today" class="tab-panel active">
+      <!-- 春节冲刺总览 -->
+      <div class="card card-hero">
+        <div class="card-header">
+          <h2 class="card-title">🎯 2027春节冲刺里程碑</h2>
+          <span class="card-tag tag-emerald" id="cnyDaysLeftBadge">距春节 -- 天</span>
+        </div>
+        <div class="hero-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">当前体重</div>
+            <div class="kpi-val"><span id="kpiCurrentWeight">80.0</span> <span class="kpi-unit">kg</span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">春节目标</div>
+            <div class="kpi-val" style="color:#34d399;">73.5 <span class="kpi-unit">kg</span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">终极显肉</div>
+            <div class="kpi-val" style="color:#38bdf8;">64.0 <span class="kpi-unit">kg</span></div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="cnyProgressBar" style="width: 5%;"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="cnyLostText">已减 0.0 kg（起点 80.0kg）</span>
+          <span id="cnyRemainText">距春节目标还差 6.5 kg</span>
+        </div>
+      </div>
+
+      <!-- 今日核心身体与Apple Watch录入 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⌚ 今日体征 & Apple Watch 记录</h2>
+          <span class="card-tag tag-cyan" id="todayBmiTag">BMI 29.4</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="input-group">
+            <label for="inputWeight">晨起空腹体重 (kg)</label>
+            <input type="number" id="inputWeight" step="0.1" min="45" max="130" placeholder="如 79.4" />
+          </div>
+          <div class="input-group">
+            <label for="inputWaist">晨起腰围 (cm·选填)</label>
+            <input type="number" id="inputWaist" step="0.5" min="55" max="130" placeholder="如 94.0" />
+          </div>
+          <div class="input-group">
+            <label for="inputWatchKcal">手表活动消耗 (千卡)</label>
+            <input type="number" id="inputWatchKcal" step="10" min="0" max="3000" placeholder="如 420" />
+          </div>
+          <div class="input-group">
+            <label for="inputWatchMin">手表运动绿环 (分钟)</label>
+            <input type="number" id="inputWatchMin" step="1" min="0" max="300" placeholder="如 48" />
+          </div>
+        </div>
+        <div style="margin-top: 10px;">
+          <button class="btn btn-primary btn-block" id="saveMetricsBtn" type="button">💾 保存今日身体与手表数据</button>
+        </div>
+      </div>
+
+      <!-- 排尿酸 2800ml 饮水舱 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💧 排尿酸饮水舱（尿酸400-500护盾）</h2>
+          <span class="card-tag tag-cyan"><span id="waterCurrentText">0</span> / 2800 ml</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill water" id="waterProgressBar" style="width: 0%;"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-cyan btn-chip" type="button" data-water="250">+250ml 温白水</button>
+          <button class="btn btn-cyan btn-chip" type="button" data-water="250" data-milk="1">🥛 +250ml 纯牛奶(排酸)</button>
+          <button class="btn btn-cyan btn-chip" type="button" data-water="500">+500ml 运动水</button>
+          <button class="btn btn-ghost btn-chip" type="button" data-water="-250">撤回</button>
+        </div>
+        <div id="caffeineBanner" class="banner banner-amber" style="display:none;">
+          <span>☕</span>
+          <div><strong>15:00 咖啡因红线已到：</strong>现在起请停喝咖啡与浓茶，只喝温白开水，保护今晚 23:00 深睡激素合成峰值！</div>
+        </div>
+      </div>
+
+      <!-- 全天作息闭环打卡 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">✅ 今日黄金执行清单</h2>
+          <span class="card-tag tag-emerald" id="taskDoneCountTag">0 / 8 完成</span>
+        </div>
+        <div class="task-list" id="dailyTaskList"></div>
+      </div>
+
+      <!-- 私密状态与关节舒适度自评 (受隐私开关保护) -->
+      <div class="card privacy-sensitive" id="vitalityCard">
+        <div class="card-header">
+          <h2 class="card-title">🔥 晨间机能活力 & 关节自评</h2>
+          <span class="card-tag tag-violet">仅本地加密级私密保存</span>
+        </div>
+        <div class="score-row">
+          <span class="score-label">🌅 晨勃充血度</span>
+          <div class="score-pills" id="morningScorePills"></div>
+        </div>
+        <div class="score-row">
+          <span class="score-label">⚡ 日间精力与欲望</span>
+          <div class="score-pills" id="energyScorePills"></div>
+        </div>
+        <div style="margin-top: 8px;">
+          <div class="score-label">🦵 膝盖与久坐屁股状态</div>
+          <div class="joint-pills" id="jointStatusPills">
+            <button type="button" class="joint-pill" data-joint="good">😊 舒适稳健</button>
+            <button type="button" class="joint-pill" data-joint="warn">😐 轻微酸胀</button>
+            <button type="button" class="joint-pill" data-joint="bad">⚠️ 不适需保护</button>
+          </div>
+          <div id="jointAdviceBanner" class="banner banner-rose" style="display:none;">
+            <span>🛡️</span>
+            <div><strong>关节保护已激活：</strong>今晚训练请跳过静蹲，仅做「仰卧4字梨状肌拉伸 + 徒手慢速臀桥」，Switch《有氧拳击》务必确认已开启「下蹲/潜避自动完成」！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 训练与哑铃记录 -->
+    <section id="tab-workout" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🏟️ 场地模式与周课表</h2>
+          <button class="btn btn-ghost" id="toggleGymModeBtn" type="button" style="padding:5px 10px; font-size:12px;">🏛️ 月卡生效中</button>
+        </div>
+        <div class="day-scroll" id="workoutDayTabs"></div>
+        <div id="watchWorkoutTip" class="banner banner-cyan"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="workoutPlanTitle">今日动作与重量次数记录</h2>
+          <span class="card-tag tag-emerald" id="workoutVolumeTag">容量 0 kg</span>
+        </div>
+        <div id="exerciseLoggerList"></div>
+      </div>
+
+      <!-- 周六专属：零基础4周学游泳通关卡片 -->
+      <div class="card" id="swimGuideCard" style="display:none;">
+        <div class="card-header">
+          <h2 class="card-title">🏊 零基础4周泳池通关表（0伤膝神技）</h2>
+          <span class="card-tag tag-cyan">浅水区安全自学</span>
+        </div>
+        <div class="task-list" id="swimMilestoneList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 核心机能 (凯格尔正反向节拍器 + 治屁股痛拉伸) -->
+    <section id="tab-kegel" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="kegelHeaderTitle">⚡ 核心机能正反向节拍器</h2>
+          <span class="card-tag tag-violet" id="kegelTotalBadge">累计 0 次</span>
+        </div>
+        <div class="input-group" style="margin-bottom: 8px;">
+          <label for="kegelPresetSelect">选择训练处方（防盆底肌过紧科学配比）</label>
+          <select id="kegelPresetSelect">
+            <option value="allround">🌟 三维全能进阶（收缩5s + 反向舒张6s · 约4分钟）</option>
+            <option value="control">🌊 持久控制专攻（侧重腹式吸气反向放松7s · 约4分钟）</option>
+            <option value="office">🪑 久坐工位隐蔽松解（改善盆底供血 · 约2.5分钟）</option>
+          </select>
+        </div>
+
+        <div class="pacer-stage">
+          <div class="ring-outer">
+            <div class="ring-circle" id="pacerRing">
+              <div class="ring-sec" id="pacerSec">准备</div>
+              <div class="ring-phase-name" id="pacerPhaseName">点击下方开始</div>
+            </div>
+          </div>
+          <div class="pacer-cue-box" id="pacerCueText">
+            秘诀：正收缩提升锁血硬度，反向放松（配合吸气鼓肚子）延长持久控制力！
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" id="pacerRoundInfo">
+            第 0 / 15 轮 · 支持提示音与手机震动引导
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-violet" style="flex:2;" id="kegelStartBtn" type="button">▶️ 开始跟练</button>
+          <button class="btn btn-ghost" style="flex:1;" id="kegelSoundBtn" type="button">🔔 提示音:开</button>
+        </div>
+      </div>
+
+      <!-- 久坐屁股痛专治：坐姿4字梨状肌拉伸计时器 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🪑 久坐屁股痛救星：坐姿4字拉伸</h2>
+          <span class="card-tag tag-emerald">工位随时做 · 通坐骨与盆底</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px;">
+          做法：坐在椅子前半段，把<strong>右脚踝搭在左膝盖</strong>上呈「4」字，腰背挺直慢慢向前俯身，直到右屁股深处有明显酸胀拉伸感，保持自然呼吸 30 秒后换左腿。
+        </p>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="font-size:22px; font-weight:800; color:var(--cyan);" id="stretchTimerText">60 秒跟练</div>
+          <button class="btn btn-cyan" id="stretchStartBtn" type="button">⏱️ 启动左右各30秒计时</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 三餐与控酸算盘 -->
+    <section id="tab-diet" class="tab-panel">
+      <!-- 公司食堂30元称重计算器 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🍱 公司食堂 30元称重算盘</h2>
+          <span class="card-tag tag-emerald" id="canteenPurineBadge">🟢 嘌呤安全</span>
+        </div>
+        <div class="metrics-grid" style="margin-bottom:10px;">
+          <div class="input-group">
+            <label for="canteenPricePer50g">食堂单价 (元/50g即一两)</label>
+            <input type="number" id="canteenPricePer50g" step="0.1" min="0.5" max="15" value="2.4" />
+          </div>
+          <div class="input-group">
+            <label for="canteenRiceG">白米饭熟重 (g·1拳≈130g)</label>
+            <input type="number" id="canteenRiceG" step="10" min="0" max="500" value="130" />
+          </div>
+          <div class="input-group">
+            <label for="canteenVegG">清炒绿叶菜/瓜茄 (g)</label>
+            <input type="number" id="canteenVegG" step="20" min="0" max="600" value="220" />
+          </div>
+          <div class="input-group">
+            <label for="canteenMeatG">去皮禽肉/瘦牛肉/蒸鱼 (g)</label>
+            <input type="number" id="canteenMeatG" step="20" min="0" max="500" value="160" />
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:13px; margin-bottom:10px;">
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="canteenRinseOil" checked /> 菜偏油已过温水涮油 (-90kcal)
+          </label>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:#fda4af;">
+            <input type="checkbox" id="canteenMeatSoup" /> 喝了食堂肉汤/骨汤
+          </label>
+        </div>
+        <div id="canteenSoupAlert" class="banner banner-rose" style="display:none; margin-bottom:10px;">
+          <span>🚨</span>
+          <div><strong>高尿酸红牌警告：</strong>食堂肉汤浓缩了大量水溶性嘌呤与油脂！你目前尿酸 400~500，请立刻把汤换成饭前一杯温白开水！</div>
+        </div>
+        <div class="hero-grid" style="margin-bottom:0;">
+          <div class="kpi-box">
+            <div class="kpi-label">预估餐票花费</div>
+            <div class="kpi-val"><span id="calcCostVal">18.2</span> <span class="kpi-unit">元</span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">本餐热量</div>
+            <div class="kpi-val"><span id="calcKcalVal">565</span> <span class="kpi-unit">kcal</span></div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">优质蛋白</div>
+            <div class="kpi-val" style="color:#34d399;"><span id="calcProtVal">38</span> <span class="kpi-unit">g</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 19:10 到家独立10分钟快手晚餐库 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🍳 19:10 独立10分钟快手晚餐库</h2>
+          <button class="btn btn-primary" id="randomDinnerBtn" type="button" style="padding:6px 11px; font-size:12px;">🎲 今晚吃啥</button>
+        </div>
+        <div class="banner banner-emerald" style="margin-top:0; margin-bottom:12px;">
+          <span>🎃</span>
+          <div><strong>安全促睾补锌必加项：</strong>每晚独立餐后嚼一小把 <strong>15g 原味熟南瓜籽仁</strong>（低嘌呤植物锌镁王，替代高嘌呤生蚝！）。</div>
+        </div>
+        <div id="dinnerRecipeList"></div>
+      </div>
+
+      <!-- 尿酸 400-500 专属红绿灯速查 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🚦 尿酸 400~500 食材红绿灯</h2>
+          <span class="card-tag tag-amber">防痛风 · 护睾酮</span>
+        </div>
+        <div class="recipe-card">
+          <div class="recipe-title" style="color:#34d399;">🟢 绿灯畅吃（降酸+促睾主力）</div>
+          <p class="recipe-steps">纯牛奶/无糖酸奶（促排尿酸）、全鸡蛋（每天2个合成睾酮）、原味南瓜籽/核桃、玉米/红薯/荞麦面、西蓝花/黄瓜/番茄/生菜、樱桃、15点前美式黑咖啡与淡茶。</p>
+        </div>
+        <div class="recipe-card">
+          <div class="recipe-title" style="color:#fbbf24;">🟡 黄灯定量（焯水弃汤安全吃）</div>
+          <p class="recipe-steps">去皮鸡腿/鸡胸肉、瘦牛肉/牛腱、瘦猪肉、淡水清蒸鱼、北豆腐/嫩豆腐（非发作期完全可吃）、鲜虾仁（每周限1次≤120g）。肉类先焯水倒掉汤可去一半嘌呤！</p>
+        </div>
+        <div class="recipe-card" style="margin-bottom:0;">
+          <div class="recipe-title" style="color:#fb7185;">🔴 红灯严禁（痛风与掉睾酮炸弹）</div>
+          <p class="recipe-steps">食堂浓肉汤/老火骨汤/火锅汤、生蚝/扇贝/青口等贝类海鲜、猪肝羊腰等动物内脏、啤酒与高度白酒、含果葡糖浆奶茶甜饮料（果糖直接生成尿酸！）。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 趋势图表、老婆温和卡片与本地备份 -->
+    <section id="tab-stats" class="tab-panel">
+      <!-- 体重与目标趋势折线图 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📈 体重脱脂曲线 vs 春节目标线</h2>
+          <span class="card-tag tag-emerald" id="chartCountTag">0 天记录</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="weightChartSvg" class="chart-svg" viewBox="0 0 360 185"></svg>
+        </div>
+        <div class="progress-meta">
+          <span>🟢 实测空腹体重</span>
+          <span>⚪ 虚线：2月6日达73.5kg科学轨迹</span>
+        </div>
+      </div>
+
+      <!-- 晨间活力与手表消耗趋势 (隐私模式自动隐藏活力线) -->
+      <div class="card privacy-sensitive" id="vitalityChartCard">
+        <div class="card-header">
+          <h2 class="card-title">🔥 晨间充血活力 & 精力趋势</h2>
+          <span class="card-tag tag-violet">最近14次自评</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="vitalityChartSvg" class="chart-svg" viewBox="0 0 360 165"></svg>
+        </div>
+        <div class="progress-meta">
+          <span style="color:#a78bfa;">🟣 晨勃充血分(1-5)</span>
+          <span style="color:#38bdf8;">🔵 日间精力分(1-5)</span>
+        </div>
+      </div>
+
+      <!-- 顺带引导老婆的温和护膝瘦臀腿卡片入口 -->
+      <div class="card" style="border-color: rgba(244, 114, 182, 0.35);">
+        <div class="card-header">
+          <h2 class="card-title">💝 给老婆看的「护膝瘦臀腿」温和卡</h2>
+          <span class="card-tag tag-rose">双人破冰神器</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-muted); margin:0 0 10px;">
+          专为梨形身材（大腿根与臀部肉多、基数较大）定制的零跑跳护膝塑形指南，界面干净温馨、无任何你的私密数据，可随时点开递给她看。
+        </p>
+        <button class="btn btn-ghost btn-block" id="openWifeCardBtn" type="button" style="border-color:rgba(244,114,182,0.45); color:#f9a8d4;">
+          🌸 打开独立清爽卡片给她看
+        </button>
+      </div>
+
+      <!-- 隐私锁与纯本地备份设置 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🛡️ 隐私密码与纯本地备份</h2>
+          <span class="card-tag">100% 离线存本机</span>
+        </div>
+        <div class="metrics-grid" style="margin-bottom: 10px;">
+          <div class="input-group">
+            <label for="settingPinInput">隐私解锁4位密码 (留空免密)</label>
+            <input type="password" id="settingPinInput" maxlength="4" inputmode="numeric" placeholder="如 1234" />
+          </div>
+          <div class="input-group">
+            <label for="settingGymEndInput">健身房月卡到期日</label>
+            <input type="date" id="settingGymEndInput" />
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="saveSettingsBtn" type="button" style="margin-bottom:10px;">⚙️ 保存设置</button>
+
+        <div class="btn-row">
+          <button class="btn btn-cyan btn-chip" id="exportDataBtn" type="button">📤 导出备份文件(.json)</button>
+          <button class="btn btn-ghost btn-chip" id="importDataBtn" type="button">📥 导入恢复备份</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-chip" id="seedDemoBtn" type="button">✨ 填入7天演示数据预览图表</button>
+          <button class="btn btn-danger btn-chip" id="clearDataBtn" type="button">🗑️ 清空演示/重置</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 组间休息倒计时悬浮条 -->
+  <div class="rest-bar" id="restTimerBar">
+    <div>
+      <div style="font-size:11px; color:var(--text-muted);">组间恢复呼吸（慢吸慢呼）</div>
+      <div style="font-size:18px; font-weight:900; color:var(--emerald);" id="restTimerCount">01:00</div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-ghost" id="restAdd15Btn" type="button" style="padding:6px 10px; font-size:12px;">+15秒</button>
+      <button class="btn btn-primary" id="restSkipBtn" type="button" style="padding:6px 12px; font-size:12px;">跳过</button>
+    </div>
+  </div>
+
+  <!-- 给老婆看的独立清爽卡片弹窗 -->
+  <div class="modal-backdrop" id="wifeModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <h2 class="card-title" style="color:#f9a8d4; font-size:17px;">🌸 躺着也能瘦臀腿 · 护膝轻塑指南</h2>
+        <button class="btn btn-ghost" id="closeWifeModalBtn" type="button" style="padding:4px 10px; font-size:12px;">关闭</button>
+      </div>
+      <div class="banner banner-emerald" style="margin-top:0; margin-bottom:12px;">
+        <span>💡</span>
+        <div><strong>为什么大腿和屁股肉多，千万别跑步、跳绳或练深蹲？</strong><br/>下半身肉多属于经典的「梨形身材」（内脏脂肪反而比肚子大的人更安全！），但初期跑跳和深蹲会让膝盖承受 3~4 倍体重压力，还会刺激大腿前侧越练越粗。<strong>最有效的方法是「零跑跳激活臀部 + 消下半身水肿」！</strong></div>
+      </div>
+      <div class="recipe-card">
+        <div class="recipe-title" style="color:#f9a8d4;">1️⃣ 睡前床上/垫上「蚌式开合」（瘦假胯宽·大腿根）</div>
+        <p class="recipe-steps">侧躺屈膝，双脚脚后跟并拢，像河蚌张壳一样把上面那条腿的膝盖慢慢打开再合上。左右各 15 次 × 2 组，边刷剧边做，专门收紧大腿外侧与臀部两侧！</p>
+      </div>
+      <div class="recipe-card">
+        <div class="recipe-title" style="color:#f9a8d4;">2️⃣ 徒手慢速臀桥（提臀线·视觉显腿长）</div>
+        <p class="recipe-steps">仰卧屈膝踩稳，用屁股发力把胯部轻轻抬起呈斜直线，顶峰夹一下屁股停 2 秒再放下。15 次 × 2 组，膝盖零压力，练完腰和腿都特别轻松。</p>
+      </div>
+      <div class="recipe-card">
+        <div class="recipe-title" style="color:#f9a8d4;">3️⃣ 睡前 5 分钟「靠墙竖腿」排下半身水肿</div>
+        <p class="recipe-steps">梨形身材最容易傍晚腿胀水肿。睡前把双腿顺着墙面竖直搭上去躺平玩手机 5 分钟，促进淋巴与静脉血液回流，第二天早上小腿和大腿会轻快一整圈！</p>
+      </div>
+      <div class="recipe-card" style="margin-bottom:0;">
+        <div class="recipe-title" style="color:#38bdf8;">🌊 周末双人快乐运动推荐</div>
+        <p class="recipe-steps">① <strong>泳池浅水区走水/戏水 30 分钟</strong>：水的浮力完全托住体重不伤膝盖，水的阻力是空气的 12 倍，在水里慢走聊天就能不知不觉瘦大腿！<br/>② <strong>Switch《有氧拳击》双人模式 15 分钟</strong>：开启自动下蹲辅助只出拳，解压又暴汗！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隐私解锁密码弹窗 -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-box" style="max-width:340px; text-align:center;">
+      <h3 style="margin:0 0 8px; font-size:16px;">🔐 输入 4 位密码切回完整模式</h3>
+      <p style="font-size:12px; color:var(--text-muted); margin:0 0 12px;">已隐藏私密机能评分与敏感词</p>
+      <input type="password" id="pinVerifyInput" maxlength="4" inputmode="numeric" placeholder="输入4位密码" style="text-align:center; letter-spacing:6px; font-size:20px; margin-bottom:12px;" />
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn btn-ghost" style="flex:1;" id="pinCancelBtn" type="button">取消</button>
+        <button class="btn btn-primary" style="flex:1;" id="pinConfirmBtn" type="button">解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="bottom-nav" aria-label="底部主导航">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" type="button" data-tab="tab-today">
+        <span class="nav-icon">🏠</span>
+        <span>今日作战</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="tab-workout">
+        <span class="nav-icon">🏋️</span>
+        <span>训练记录</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="tab-kegel">
+        <span class="nav-icon">⚡</span>
+        <span id="navKegelLabel">核心机能</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="tab-diet">
+        <span class="nav-icon">🥗</span>
+        <span>饮食控酸</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="tab-stats">
+        <span class="nav-icon">📊</span>
+        <span>趋势与家</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
